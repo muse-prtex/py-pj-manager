@@ -79,6 +79,19 @@ class TestCommitCleanTree(CoreTestCase):
         if core.shutil.which("git") is None:
             self.skipTest("git not available")
         path = _make_git_project(self.tmp)
+        # A hook in .git/hooks only runs when core.hooksPath is unset:
+        # this sandbox's git wrapper forces it to /dev/null (and moves
+        # .git/hooks aside), and a user-set hooksPath bypasses
+        # .git/hooks too. In either case the hook would be ignored and
+        # the commit would succeed, so the test's precondition does
+        # not hold — skip instead of failing. The same "real failure
+        # still fails" path is covered without hooks by
+        # test_real_failure_without_hooks_still_fails below.
+        ok, hooks_path = core.git_op(path, "config", "--get",
+                                     "core.hooksPath")
+        if ok:
+            self.skipTest("git hooks do not run here (core.hooksPath=%s)"
+                          % hooks_path.strip())
         hook = path / ".git" / "hooks" / "pre-commit"
         hook.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
         hook.chmod(hook.stat().st_mode | stat.S_IXUSR)
@@ -88,6 +101,31 @@ class TestCommitCleanTree(CoreTestCase):
         self.assertNotIn("コミットする変更はありません", out)
         # The staged change is still there: the failure is real.
         self.assertEqual(core.git_status(path)["dirty"], 1)
+
+    def test_real_failure_without_hooks_still_fails(self):
+        # Same guarantee as the hook test, but without relying on git
+        # hooks at all: a stale .git/index.lock makes `git add -A`
+        # fail, which commit_all must report as a failure (not as
+        # "nothing to commit"). Runs everywhere, including
+        # environments where hooks never run.
+        if core.shutil.which("git") is None:
+            self.skipTest("git not available")
+        path = _make_git_project(self.tmp)
+        (path / "extra.txt").write_text("hello", encoding="utf-8")
+        lock = path / ".git" / "index.lock"
+        lock.write_text("", encoding="utf-8")
+        try:
+            ok, out = core.commit_all(path, "blocked by lock")
+        finally:
+            lock.unlink(missing_ok=True)
+        self.assertFalse(ok)
+        self.assertNotIn("コミットする変更はありません", out)
+        # The change is still there: the failure is real, and no
+        # commit was created.
+        self.assertEqual(core.git_status(path)["dirty"], 1)
+        ok, log = core.git_op(path, "log", "--oneline")
+        self.assertTrue(ok)
+        self.assertEqual(len(log.splitlines()), 1)
 
     def test_nothing_to_commit_message_in_english(self):
         if core.shutil.which("git") is None:

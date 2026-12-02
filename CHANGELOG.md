@@ -8,6 +8,24 @@
 > `docs/images/` へドラッグ＆ドロップすれば usage.md と README の画像リンクが直る）。
 > 週1回の改善（水曜）は `py-pj-manager-weekly-improvement` で継続。
 
+## 0.25.1 — 2026-12-02
+
+- The hook-rejection test (`test_real_failure_still_fails`) now skips
+  when git hooks cannot run in the current environment — this
+  sandbox's git wrapper forces `core.hooksPath=/dev/null` (and moves
+  `.git/hooks` aside), so a `pre-commit` hook placed in `.git/hooks`
+  is ignored and the commit succeeds. The test failed there even
+  though `commit_all` is correct. The same guarantee is now also
+  covered without hooks by a new test that blocks the commit with a
+  stale `.git/index.lock` instead: `commit_all` still reports the
+  failure, the change stays dirty, and no commit is created. That
+  test runs everywhere hooks do not.
+- Real use: the weekly e2e (create with venv + git + initial commit,
+  status/commit/log, push/pull against a local bare remote,
+  register/unregister with the folder surviving, config save/load,
+  doctor 8 ok / 1 warn / 0 fail) all passed.
+- Tests: 179 tests pass (the hook test skips where hooks never run).
+
 ## 0.25.0 — 2026-11-18
 
 - `doctor` now reports `projects_root` as `fail` (exit 1) when the

@@ -54,6 +54,10 @@ Contract:
   tree succeeds (exit 0) with a localized "nothing to commit" message
   instead of failing — the desired end state is already met; a real
   failure (hook rejection, missing git identity) still exits 1.
+  The hook-rejection test skips where hooks never run (this
+  sandbox's git wrapper forces `core.hooksPath=/dev/null` and moves
+  `.git/hooks` aside); an index-lock test covers the same "real
+  failure still fails" path without hooks.
   When git user.name / user.email is not set, `commit` fails (exit 1)
   with a friendly, localized message that gives the two
   `git config --global` commands, instead of git's raw "Author
