@@ -52,7 +52,7 @@ class StatusMissingTestCase(unittest.TestCase):
         self.assertEqual(r.returncode, 1, r.stdout)
         body = json.loads(r.stdout)
         self.assertFalse(body["ok"])
-        self.assertIn(str(path), body["error"])
+        self.assertIn(str(path.resolve()), body["error"])
 
     def test_status_ghost_fails_human_ja(self):
         self._make_ghost()

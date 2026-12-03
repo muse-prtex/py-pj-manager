@@ -693,9 +693,17 @@ def create_project(name: str, root: str | Path, template: str = "python",
     # 件数や空のコミットメッセージと同じ考え方）。
     if root.exists() and not root.is_dir():
         raise ValueError(_t("root_not_a_folder", path=root))
+    # 途中の要素がファイルなら、mkdir の前に検出する。Windows では
+    # pathlib の parents 処理が NotADirectoryError ではなく
+    # FileExistsError を投げるため、例外の種類に頼らない。
+    for ancestor in root.parents:
+        if ancestor.exists():
+            if not ancestor.is_dir():
+                raise ValueError(_t("root_parent_is_file", path=root))
+            break
     try:
         root.mkdir(parents=True, exist_ok=True)
-    except NotADirectoryError:
+    except (NotADirectoryError, FileExistsError):
         raise ValueError(_t("root_parent_is_file", path=root))
     path = root / name
     if path.exists():

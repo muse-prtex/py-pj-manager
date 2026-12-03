@@ -8,6 +8,17 @@
 > `docs/images/` へドラッグ＆ドロップすれば usage.md と README の画像リンクが直る）。
 > 週1回の改善（水曜）は `py-pj-manager-weekly-improvement` で継続。
 
+## 0.25.3 — 2026-12-03
+
+- Fixed `create` on Windows when a parent of `--root` is a file:
+  pathlib raises `FileExistsError` there instead of
+  `NotADirectoryError`, so the friendly "a parent is a file" error
+  never fired. The ancestor check is now done explicitly before
+  `mkdir`, independent of the platform's exception type.
+- Test fix: the ghost-status JSON test now expects the canonical
+  (resolved) project path, which on Windows differs from the
+  8.3 short form returned by the temp directory.
+
 ## 0.25.2 — 2026-12-03
 
 - Fixed the CLI crashing on Windows when the console/pipe code page
