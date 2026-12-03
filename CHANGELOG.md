@@ -8,6 +8,19 @@
 > `docs/images/` へドラッグ＆ドロップすれば usage.md と README の画像リンクが直る）。
 > 週1回の改善（水曜）は `py-pj-manager-weekly-improvement` で継続。
 
+## 0.25.2 — 2026-12-03
+
+- Fixed the CLI crashing on Windows when the console/pipe code page
+  cannot encode its output (✓ and Japanese text): `main()` now
+  reconfigures stdout/stderr to UTF-8 on startup, so output is the
+  same on every platform. This had failed 54 of 179 tests on the
+  windows-latest CI runner (charmap `UnicodeEncodeError`).
+- The test suite now decodes subprocess output as UTF-8 explicitly
+  instead of relying on the platform locale.
+- `docs/images/` screenshots (7 PNGs) were added to the repository,
+  fixing the docs image tests that failed on ubuntu-latest because
+  the referenced images were missing.
+
 ## 0.25.1 — 2026-12-02
 
 - The hook-rejection test (`test_real_failure_still_fails`) now skips

@@ -363,7 +363,23 @@ HANDLERS = {
 }
 
 
+def _force_utf8_stdio() -> None:
+    """標準入出力のエンコーディングを UTF-8 に固定する。
+
+    Windows のコンソール／パイプはロケールのコードページ（cp932 や
+    cp1252）になるため、✓ や日本語を print すると UnicodeEncodeError
+    で落ちたり、文字がエスケープされて化けたりする。プラットフォームに
+    依らず常に UTF-8 で出すことで、どの環境でも同じ出力にする。
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    _force_utf8_stdio()
     argv = list(sys.argv[1:] if argv is None else argv)
     # --json is a global flag: accept it in any position, like agents write it.
     as_json = "--json" in argv

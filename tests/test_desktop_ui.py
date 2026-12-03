@@ -65,7 +65,7 @@ class DesktopUiTestCase(unittest.TestCase):
             f.write(_script(_read_html()))
             tmp = f.name
         r = subprocess.run(["node", "--check", tmp],
-                           capture_output=True, text=True, timeout=30)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
         self.assertEqual(r.returncode, 0, r.stderr)
 
 
@@ -76,7 +76,7 @@ def _i18n_dict():
     assert m, "no I18N literal found"
     code = "const I18N = " + m.group(1) + ";\nconsole.log(JSON.stringify(I18N));"
     r = subprocess.run(["node", "-e", code],
-                       capture_output=True, text=True, timeout=30)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
     assert r.returncode == 0, r.stderr
     return json.loads(r.stdout)
 
@@ -192,7 +192,7 @@ class DesktopUiI18nTestCase(unittest.TestCase):
                             "unknown": "zzz", "created": "created",
                             "existing": "existing", "weird": "weird"})):
                 r = subprocess.run(["node", tmp, lang],
-                                   capture_output=True, text=True, timeout=30)
+                                   capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertEqual(json.loads(r.stdout), expected, lang)
         finally:

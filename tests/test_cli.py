@@ -30,7 +30,7 @@ class CliTestCase(unittest.TestCase):
     def run_cli(self, *argv):
         return subprocess.run(
             [sys.executable, "-m", "pj_manager.cli", *argv],
-            capture_output=True, text=True, env=self.env, timeout=120,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", env=self.env, timeout=120,
         )
 
     def test_create_list_status_flow(self):

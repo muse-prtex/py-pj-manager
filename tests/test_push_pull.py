@@ -193,7 +193,7 @@ class CliTestCase(unittest.TestCase):
     def run_cli(self, *argv):
         return subprocess.run(
             [sys.executable, "-m", "pj_manager.cli", *argv],
-            capture_output=True, text=True, env=self.env, timeout=120,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", env=self.env, timeout=120,
         )
 
     def _create(self, name="push-demo"):
@@ -255,7 +255,7 @@ class CliTestCase(unittest.TestCase):
         self._add_bare_remote(path)
         r = subprocess.run(["git", "-C", str(path), "push",
                             "--set-upstream", "origin", "main"],
-                           capture_output=True, text=True, timeout=30)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
         self.assertEqual(r.returncode, 0, r.stderr)
         r = self.run_cli("push", "push-demo", "--json")
         self.assertEqual(r.returncode, 0, r.stderr)

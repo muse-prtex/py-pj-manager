@@ -93,7 +93,7 @@ class ConsoleScriptTestCase(unittest.TestCase):
                 f"sys.exit(main({list(argv)!r}))\n")
         return subprocess.run(
             [sys.executable, "-c", code],
-            capture_output=True, text=True, env=self.env, timeout=120,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", env=self.env, timeout=120,
         )
 
     def test_entry_point_list_json(self):
