@@ -113,6 +113,12 @@ Contract:
   output through unchanged, and a repository with no commits yet keeps
   git's own message. The tkinter GUI's push / pull buttons use the same
   path (`core.git_push_pull`), so they show the friendly message too.
+- `config set-root` resolves a relative path to an absolute one before
+  storing it (v0.25.4): the value is read back by later commands from
+  any working directory, so storing it verbatim used to send a later
+  `create` to a different folder than the one just set. `register` and
+  `create` already store resolved paths; `create --root` itself stays
+  relative to the current directory, as a per-invocation argument.
 - `doctor` checks the environment (Python / venv / git / gh / git
   identity / projects_root / data dir / registry / config) and returns
   `{"ok", "status", "checks", "summary"}`. The `git_identity` check
