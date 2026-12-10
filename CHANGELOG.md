@@ -7,6 +7,21 @@
 > から追加され、docs 画像テストも通るようになった）。
 > 週1回の改善（水曜）は `py-pj-manager-weekly-improvement` で継続。
 
+## 0.25.6 — 2026-12-10
+
+- Windows CI fixes (the 0.25.5 run's log showed two failures):
+  project template files (README.md, main.py, .gitignore) are now
+  written with LF line endings on every OS. With the platform default,
+  Windows wrote CRLF, so whether a fresh tree counted as clean
+  depended on the ambient `core.autocrlf` setting; a test that swaps
+  the git config mid-scenario (identity isolation) then saw the tree
+  as dirty and failed a no-identity commit that should succeed.
+- Test fix: `test_create_from_another_cwd_uses_resolved_root` now
+  compares canonical (resolved) paths. On Windows the temp dir can
+  use the 8.3 short form (RUNNER~1) while the stored project path is
+  the resolved long form; the intent — create from another cwd lands
+  under the root set earlier — is unchanged.
+
 ## 0.25.5 — 2026-12-10
 
 - Fixed the Windows CI failure in the `config set-root` tests added in

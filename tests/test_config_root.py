@@ -75,7 +75,10 @@ class ConfigRootTestCase(unittest.TestCase):
                          "--json", cwd=elsewhere)
         self.assertEqual(r.returncode, 0, r.stderr)
         path = Path(json.loads(r.stdout)["project"]["path"])
-        self.assertEqual(path, base / "relroot" / "reltest")
+        # create stores the resolved path; on Windows the temp dir can
+        # use the 8.3 short form (RUNNER~1) while resolve() returns the
+        # long form, so compare canonical forms, not raw strings.
+        self.assertEqual(path, (base / "relroot" / "reltest").resolve())
         self.assertTrue(path.is_dir())
         self.assertFalse((elsewhere / "relroot").exists())
 

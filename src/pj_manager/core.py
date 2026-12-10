@@ -713,10 +713,14 @@ def create_project(name: str, root: str | Path, template: str = "python",
 
     path.mkdir(parents=True)
     log(_t("log_folder_created", path=path))
-    (path / "README.md").write_text(README_TMPL.format(name=name), encoding="utf-8")
+    # newline="\n": keep the template bytes identical on every OS.
+    # With the platform default, Windows writes CRLF, and whether the
+    # fresh tree then counts as clean depends on the ambient
+    # core.autocrlf setting instead of on the files themselves.
+    (path / "README.md").write_text(README_TMPL.format(name=name), encoding="utf-8", newline="\n")
     if template == "python":
-        (path / "main.py").write_text(MAIN_PY, encoding="utf-8")
-        (path / ".gitignore").write_text(GITIGNORE_PYTHON, encoding="utf-8")
+        (path / "main.py").write_text(MAIN_PY, encoding="utf-8", newline="\n")
+        (path / ".gitignore").write_text(GITIGNORE_PYTHON, encoding="utf-8", newline="\n")
         (path / "requirements.txt").write_text("", encoding="utf-8")
         log(_t("log_template_placed"))
 
