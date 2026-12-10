@@ -7,6 +7,16 @@
 > から追加され、docs 画像テストも通るようになった）。
 > 週1回の改善（水曜）は `py-pj-manager-weekly-improvement` で継続。
 
+## 0.25.5 — 2026-12-10
+
+- Fixed the Windows CI failure in the `config set-root` tests added in
+  0.25.4: the stored root is now made absolute with `os.path.abspath`
+  instead of `Path.resolve()`. On Windows, `resolve()` rewrites the
+  path through the filesystem (symlinks, 8.3 short names), so the
+  stored string could differ from the folder the user named; abspath
+  only absolutizes and normalizes `.` / `..` without touching the
+  filesystem.
+
 ## 0.25.4 — 2026-12-09
 
 - Fixed `config set-root` with a relative path: the value used to be

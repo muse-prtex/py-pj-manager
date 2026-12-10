@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -275,12 +276,14 @@ def cmd_config(args) -> int:
         return _out({"ok": True, "config": cfg}, args.json,
                     "\n".join(f"{k}: {v}" for k, v in cfg.items()))
     if args.action == "set-root":
-        # The value is stored, so a relative path must be resolved now:
-        # otherwise a later `create` from another working directory
+        # The value is stored, so a relative path must be made absolute
+        # now: otherwise a later `create` from another working directory
         # would create the project under a different folder than the
-        # one the user just set. Same idea as register/create, which
-        # store resolved paths.
-        cfg["projects_root"] = str(Path(args.value).expanduser().resolve())
+        # one the user just set. Use abspath, not Path.resolve():
+        # resolve() goes through the filesystem and on Windows rewrites
+        # the path (symlinks, 8.3 short names), so the stored string no
+        # longer matches the folder the user named.
+        cfg["projects_root"] = os.path.abspath(os.path.expanduser(args.value))
         core.save_config(cfg)
         return _out({"ok": True, "config": cfg}, args.json,
                     _t("cli_config_root_set", value=cfg["projects_root"]))

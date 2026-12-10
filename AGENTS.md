@@ -113,8 +113,9 @@ Contract:
   output through unchanged, and a repository with no commits yet keeps
   git's own message. The tkinter GUI's push / pull buttons use the same
   path (`core.git_push_pull`), so they show the friendly message too.
-- `config set-root` resolves a relative path to an absolute one before
-  storing it (v0.25.4): the value is read back by later commands from
+- `config set-root` makes a relative path absolute with
+  `os.path.abspath` before storing it (v0.25.4; abspath since v0.25.5
+  because `Path.resolve()` rewrites the path on Windows): the value is read back by later commands from
   any working directory, so storing it verbatim used to send a later
   `create` to a different folder than the one just set. `register` and
   `create` already store resolved paths; `create --root` itself stays
