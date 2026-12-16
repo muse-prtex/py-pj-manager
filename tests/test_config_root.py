@@ -97,6 +97,46 @@ class ConfigRootTestCase(unittest.TestCase):
         self.assertEqual(r.stdout.strip(),
                          f"projects_root: {base / 'relroot'}")
 
+    def test_missing_root_value_fails_friendly(self):
+        r = self.run_cli("config", "set-root", "--json")
+        self.assertEqual(r.returncode, 1)
+        body = json.loads(r.stdout)
+        self.assertFalse(body["ok"])
+        self.assertIn("config set-root", body["error"])
+        self.assertNotIn("TypeError", body["error"])
+
+    def test_empty_root_value_fails_and_keeps_config(self):
+        target = self.tmp / "Projects"
+        r = self.run_cli("config", "set-root", str(target), "--json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = self.run_cli("config", "set-root", "", "--json")
+        self.assertEqual(r.returncode, 1)
+        self.assertFalse(json.loads(r.stdout)["ok"])
+        # The previously stored root is unchanged (not the cwd).
+        r = self.run_cli("config", "show", "--json")
+        self.assertEqual(json.loads(r.stdout)["config"]["projects_root"],
+                         str(target))
+
+    def test_whitespace_root_value_fails_friendly(self):
+        r = self.run_cli("config", "set-root", "   ", "--json")
+        self.assertEqual(r.returncode, 1)
+        body = json.loads(r.stdout)
+        self.assertFalse(body["ok"])
+        self.assertIn("config set-root", body["error"])
+
+    def test_missing_root_value_english(self):
+        r = self.run_cli("config", "set-language", "en", "--json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = self.run_cli("config", "set-root", "--json")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("Specify a folder", json.loads(r.stdout)["error"])
+
+    def test_missing_root_value_human_output(self):
+        r = self.run_cli("config", "set-root")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("config set-root", r.stderr)
+        self.assertNotIn("TypeError", r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

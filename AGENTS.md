@@ -113,6 +113,11 @@ Contract:
   output through unchanged, and a repository with no commits yet keeps
   git's own message. The tkinter GUI's push / pull buttons use the same
   path (`core.git_push_pull`), so they show the friendly message too.
+- `config set-root` with a missing or empty/whitespace-only value
+  fails (exit 1) with a friendly, localized message and leaves the
+  stored config unchanged (v0.25.7) — it used to crash with a raw
+  `TypeError` (no value) or silently store the current directory
+  (empty string via `abspath`).
 - `config set-root` makes a relative path absolute with
   `os.path.abspath` before storing it (v0.25.4; abspath since v0.25.5
   because `Path.resolve()` rewrites the path on Windows): the value is read back by later commands from

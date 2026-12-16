@@ -276,6 +276,11 @@ def cmd_config(args) -> int:
         return _out({"ok": True, "config": cfg}, args.json,
                     "\n".join(f"{k}: {v}" for k, v in cfg.items()))
     if args.action == "set-root":
+        # A missing / empty value is a caller mistake: without this
+        # check it either crashed with a raw TypeError (no value) or
+        # silently stored the current directory ("" via abspath).
+        if not (args.value or "").strip():
+            return _fail(_t("cli_missing_root_value"), args.json)
         # The value is stored, so a relative path must be made absolute
         # now: otherwise a later `create` from another working directory
         # would create the project under a different folder than the

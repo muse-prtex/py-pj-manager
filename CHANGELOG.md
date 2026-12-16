@@ -7,6 +7,22 @@
 > から追加され、docs 画像テストも通るようになった）。
 > 週1回の改善（水曜）は `py-pj-manager-weekly-improvement` で継続。
 
+## 0.25.7 — 2026-12-16
+
+- Fixed `config set-root` with a missing or empty value: no value used
+  to fail with a raw `TypeError: expected str, bytes or os.PathLike
+  object, not NoneType`, and an empty string silently stored the
+  current directory (via `abspath("")`). Both now fail (exit 1) with a
+  friendly, localized message — 「作成先フォルダを指定してください
+  （config set-root <フォルダ>）」 / "Specify a folder (config
+  set-root <folder>)" — and leave the stored config unchanged, like
+  the empty commit message and invalid `log -n` count checks.
+- Real use: the weekly e2e (create with venv + git + initial commit,
+  status/commit/log, push/pull against a local bare remote,
+  register/unregister with the folder surviving, config save/load,
+  doctor 8 ok / 1 warn / 0 fail) all passed.
+- Tests: 189 tests pass (the hook test skips where hooks never run).
+
 ## 0.25.6 — 2026-12-10
 
 - Windows CI fixes (the 0.25.5 run's log showed two failures):

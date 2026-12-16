@@ -514,6 +514,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "ja": "language: {value}",
         "en": "language: {value}",
     },
+    "cli_missing_root_value": {
+        "ja": "作成先フォルダを指定してください（config set-root <フォルダ>）",
+        "en": "Specify a folder (config set-root <folder>)",
+    },
     "cli_invalid_language": {
         "ja": "言語は ja か en を指定してください: {value}",
         "en": "Language must be ja or en: {value}",
