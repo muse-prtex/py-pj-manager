@@ -109,6 +109,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "en": "Timed out (600 seconds)",
     },
     # ---------- core.register_existing / create_project ----------
+    "empty_path": {
+        "ja": "フォルダを指定してください（空のパスは使えません）",
+        "en": "Specify a folder (an empty path is not allowed)",
+    },
     "already_registered": {
         "ja": "すでに登録されています: {name}",
         "en": "Already registered: {name}",
@@ -525,6 +529,10 @@ STRINGS: dict[str, dict[str, str]] = {
     "cli_unknown_config_action": {
         "ja": "unknown config action: {action}",
         "en": "unknown config action: {action}",
+    },
+    "cli_empty_target": {
+        "ja": "プロジェクト名かフォルダを指定してください",
+        "en": "Specify a project name or folder",
     },
     "cli_project_not_found": {
         "ja": "プロジェクトが見つかりません: {target}",

@@ -7,6 +7,27 @@
 > から追加され、docs 画像テストも通るようになった）。
 > 週1回の改善（水曜）は `py-pj-manager-weekly-improvement` で継続。
 
+## 0.25.8 — 2026-12-23
+
+- Fixed empty / whitespace-only path arguments silently meaning the
+  current folder (`Path("")` is `Path(".")`): `register ""` registered
+  the cwd, `init ""` git-initialized it, `status ""` / `commit ""` /
+  `log ""` acted on it, `create --root ""` silently fell back to the
+  configured root, and `create --root "   "` created a folder whose
+  name is spaces. All now fail (exit 1) with a friendly, localized
+  message — 「フォルダを指定してください（空のパスは使えません）」 /
+  "Specify a folder (an empty path is not allowed)" for register and
+  create roots, 「プロジェクト名かフォルダを指定してください」 /
+  "Specify a project name or folder" for command targets — like the
+  empty `config set-root` value in 0.25.7. An explicit `.` still
+  means the current folder.
+- Real use: the weekly e2e (create with venv + git + initial commit,
+  status/commit/log, push/pull against a local bare remote,
+  register/unregister with the folder surviving, config save/load,
+  doctor) all passed; the blank-path behavior above was found by
+  probing empty arguments in the sandbox.
+- Tests: 198 tests pass (the hook test skips where hooks never run).
+
 ## 0.25.7 — 2026-12-16
 
 - Fixed `config set-root` with a missing or empty value: no value used

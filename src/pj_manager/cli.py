@@ -65,6 +65,11 @@ def _fail(message: str, as_json: bool) -> int:
 
 def _resolve(target: str) -> Path:
     """A target is a registered project name or a folder path."""
+    # An empty target is Path("") == ".", so status / commit / init
+    # would silently act on the current folder. Reject it as a caller
+    # mistake, like the empty `config set-root` value.
+    if not target.strip():
+        raise ValueError(_t("cli_empty_target"))
     p = Path(target).expanduser()
     if p.is_dir():
         return p.resolve()
@@ -98,6 +103,11 @@ def cmd_list(args) -> int:
 
 def cmd_create(args) -> int:
     logs: list[str] = []
+    # An explicitly empty --root used to fall back to the configured
+    # root silently; a whitespace-only one created a folder named
+    # with spaces. Both are caller mistakes, not "use the default".
+    if args.root is not None and not args.root.strip():
+        return _fail(_t("empty_path"), args.json)
     root = args.root or core.load_config().get("projects_root")
     entry = core.create_project(
         args.name, root,

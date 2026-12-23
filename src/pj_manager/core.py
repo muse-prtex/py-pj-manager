@@ -220,6 +220,12 @@ def find_entry(entries: list[dict], name: str) -> dict | None:
 
 def register_existing(path: str | Path, entries: list[dict] | None = None) -> dict:
     """既存フォルダを登録する。entries を渡すとそこへ追加して保存する。"""
+    # 空文字は Path("") == "." でカレントフォルダを黙って登録して
+    # しまう。空白だけの値も空白名フォルダとして通ってしまうので、
+    # 呼び出し側の指定ミスとして親切な文言で失敗させる
+    # （config set-root の空値チェックと同じ考え方）。
+    if not str(path).strip():
+        raise ValueError(_t("empty_path"))
     p = Path(path).expanduser().resolve()
     if not p.is_dir():
         raise ValueError(_t("folder_missing", path=p))
@@ -685,6 +691,10 @@ def create_project(name: str, root: str | Path, template: str = "python",
     if existing is not None:
         raise ValueError(_t("duplicate_name_create",
                             name=name, path=existing["path"]))
+    # 空の root は Path("") == "." でカレントフォルダ配下に作って
+    # しまい、空白だけの root は空白名フォルダを作ってしまう。
+    if root is None or not str(root).strip():
+        raise ValueError(_t("empty_path"))
     root = Path(root).expanduser()
     # --root がファイルそのもの、または途中の要素がファイルだと
     # root.mkdir() が FileExistsError / NotADirectoryError という

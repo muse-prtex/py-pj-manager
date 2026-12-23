@@ -118,6 +118,13 @@ Contract:
   stored config unchanged (v0.25.7) — it used to crash with a raw
   `TypeError` (no value) or silently store the current directory
   (empty string via `abspath`).
+- Empty / whitespace-only path arguments fail (exit 1) with a
+  friendly, localized message (v0.25.8): `register ""`, an empty
+  target for `status` / `commit` / `push` / `pull` / `log` / `init`,
+  and `create --root ""` (or spaces) used to mean the current folder
+  silently (`Path("")` is `Path(".")`), fall back to the configured
+  root, or create a spaces-named folder. An explicit `.` still means
+  the current folder.
 - `config set-root` makes a relative path absolute with
   `os.path.abspath` before storing it (v0.25.4; abspath since v0.25.5
   because `Path.resolve()` rewrites the path on Windows): the value is read back by later commands from
