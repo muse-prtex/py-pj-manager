@@ -118,6 +118,9 @@ Contract:
   stored config unchanged (v0.25.7) — it used to crash with a raw
   `TypeError` (no value) or silently store the current directory
   (empty string via `abspath`).
+- Branch names containing dots (`release/1.2.3`) are reported in
+  full by `status` / `list` / `check` (v0.25.9): the header parser
+  splits on the `...` upstream separator, not the first dot.
 - Empty / whitespace-only path arguments fail (exit 1) with a
   friendly, localized message (v0.25.8): `register ""`, an empty
   target for `status` / `commit` / `push` / `pull` / `log` / `init`,

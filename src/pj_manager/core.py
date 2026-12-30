@@ -275,9 +275,15 @@ def git_status(path: str | Path) -> dict:
     if ok and out:
         lines = out.splitlines()
         head = lines[0] if lines and lines[0].startswith("##") else ""
-        m = re.match(r"## (?:No commits yet on )?([^. \[]+)", head)
-        if m:
-            st["branch"] = m.group(1)
+        # Branch names may contain single dots (release/1.2.3), so
+        # stopping at the first dot truncates them. The upstream
+        # separator is "..." — which a branch name cannot contain,
+        # because ".." is not allowed in a ref — and anything after
+        # a space is annotation ("[ahead 1]", "(no branch)").
+        if head.startswith("## No commits yet on "):
+            st["branch"] = head[len("## No commits yet on "):].strip()
+        elif head.startswith("## "):
+            st["branch"] = head[3:].split("...", 1)[0].split(" ", 1)[0]
         ma = re.search(r"ahead (\d+)", head)
         mb = re.search(r"behind (\d+)", head)
         if ma:

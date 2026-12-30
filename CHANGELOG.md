@@ -7,6 +7,24 @@
 > から追加され、docs 画像テストも通るようになった）。
 > 週1回の改善（水曜）は `py-pj-manager-weekly-improvement` で継続。
 
+## 0.25.9 — 2026-12-30
+
+- Fixed branch names containing dots being truncated in `status` /
+  `list` / `check`: the `## branch...upstream` header parser stopped
+  at the first dot, so `release/1.2.3` was reported as `release/1`
+  (and the push/pull upstream hint named a branch that does not
+  exist). The parser now splits on the `...` upstream separator —
+  which a branch name cannot contain, because `..` is not allowed
+  in a ref — and on the space before annotations such as
+  `[ahead 1]`. Detached HEAD and no-commits-yet branches are
+  unchanged.
+- Real use: the weekly e2e (create with venv + git + initial commit,
+  status/commit/log, push/pull against a local bare remote,
+  register/unregister with the folder surviving, config save/load,
+  doctor) all passed; the truncated branch was found by probing a
+  dotted branch name in the sandbox.
+- Tests: 203 tests pass (the hook test skips where hooks never run).
+
 ## 0.25.8 — 2026-12-23
 
 - Fixed empty / whitespace-only path arguments silently meaning the
